@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "repository": "SOI-AD/dsa-six-patterns-course",
+  "repository_id": 1498039156,
+  "content_id": "dsa-six-patterns",
+  "title": "Data Structures and Algorithms: Six Patterns",
+  "creator": {
+    "login": "Professor-Sathish",
+    "id": 30977778
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "commit": "b614d951463252818e22ae18bcea784d1d73f3c4",
+      "tree": "bcbf3e5236084784bf3b573977cd06b883add1a3",
+      "status": "verified"
+    }
+  ]
+}

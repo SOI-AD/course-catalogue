@@ -1,0 +1,73 @@
+# Checks every catalogue change. It runs the approved branch's own script and treats the
+# proposed entries as data only, so a pull request cannot change how it is checked.
+name: Catalogue check
+
+on:
+  pull_request_target:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Catalogue check
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: approved
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          path: proposed
+          persist-credentials: false
+
+      - name: Check the entries against GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node approved/scripts/check.mjs proposed approved pending.txt
+
+      - name: Find the newest published KGPractica
+        id: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh release view --repo SOI-AD/KGPractica --json tagName -q .tagName)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: ~/.cargo/bin/kgpractica-validate
+          key: kgpractica-validate-${{ steps.app.outputs.tag }}
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-09
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          toolchain: stable
+
+      - name: Install the validator
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          TAG: ${{ steps.app.outputs.tag }}
+        run: cargo install --locked --git https://github.com/SOI-AD/KGPractica --tag "$TAG" kgpractica-content --bin kgpractica-validate
+
+      - name: Validate each new version
+        run: |
+          failed=0
+          n=0
+          while read -r repo commit; do
+            n=$((n + 1))
+            git init -q "course-$n"
+            git -C "course-$n" fetch -q --depth 1 "https://github.com/$repo" "$commit"
+            git -C "course-$n" checkout -q --detach FETCH_HEAD
+            echo "== $repo $commit"
+            ~/.cargo/bin/kgpractica-validate "course-$n" || failed=1
+          done < pending.txt
+          exit $failed

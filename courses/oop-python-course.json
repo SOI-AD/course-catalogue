@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "repository": "SOI-AD/oop-python-course",
+  "repository_id": 1499519066,
+  "content_id": "oop-python",
+  "title": "Object-Oriented Programming in Python",
+  "creator": {
+    "login": "Professor-Sathish",
+    "id": 30977778
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "commit": "8538ba7ceb1ab1062807c9df4d913dc849224f16",
+      "tree": "7a2ce3e37acfc3055db74b018098dbf208f760c1",
+      "status": "verified"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
-# Checks every catalogue change. It runs the approved branch's own script and treats the
-# proposed entries as data only, so a pull request cannot change how it is checked.
+# Checks every catalogue change with a read-only token and no secrets. It runs the approved
+# branch's script and treats the proposed entries as data only.
+# Reviewers: a pull request can change this file. Ordinary course reviews touch only courses/;
+# look closely at anything else.
 name: Catalogue check
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
 
 permissions:
@@ -21,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           path: approved
           persist-credentials: false
 

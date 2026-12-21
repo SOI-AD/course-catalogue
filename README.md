@@ -3,7 +3,7 @@
 KGPractica shows a course as **Verified** only when its exact commit is listed here.
 
 - `courses/<repository name>.json` lists one course and its approved versions.
-- Changes are made by pull request. Automatic checks must pass, and an SOI-AD owner other than the author must approve.
+- Changes are made by pull request. Automatic checks must pass, and an SOI-AD owner other than the author must approve. A normal review changes only files in `courses/`; look closely at anything else.
 - To withdraw a version, set its `status` to `withdrawn`. Never remove an approved version: people may still have it installed.
 
 Verified means reviewed by SOI-AD. It is not a guarantee that a course has no mistakes.
